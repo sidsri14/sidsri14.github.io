@@ -58,6 +58,17 @@ if (!html.includes("offers.json") || !html.includes("llms.txt") ||
 }
 
 const request = fs.readFileSync("request-work.html", "utf8");
+const packageSelect = request.match(/<select\b[^>]*\bid="package"[^>]*>([\s\S]*?)<\/select>/);
+if (!packageSelect) throw new Error("request page has no package selector");
+const requestPackages = [...packageSelect[1].matchAll(/<option\b[^>]*value="([^"]*)"[^>]*>([^<]*)<\/option>/g)];
+for (const item of feed.itemListElement) {
+  const label = `${item.name} — ${item.offers.priceCurrency} ${item.offers.price}`;
+  const matches = requestPackages.filter(option => option[1] === label && option[2] === label);
+  if (matches.length !== 1) throw new Error(`request page must list this offer exactly once: ${label}`);
+}
+if (requestPackages.length !== feed.itemListElement.length + 1) {
+  throw new Error("request page must list the advertised offers and one custom-scope option");
+}
 if (!request.includes("mailto:sidsri1502@gmail.com")) {
   throw new Error("request page does not open an email");
 }
@@ -179,6 +190,13 @@ for (const [file, source, canonical] of [
 }
 
 const allText = files.map(file => fs.readFileSync(file, "utf8")).join("\n");
+for (const match of allText.matchAll(/https:\/\/github\.com\/[^\s"'<>\)]+/g)) {
+  const pathname = new URL(match[0]).pathname;
+  if (pathname.split("/").includes("commit") &&
+      !/^\/[^/]+\/[^/]+\/commit\/[^/]+$/.test(pathname)) {
+    throw new Error(`GitHub commit proof URL must include owner and repository: ${match[0]}`);
+  }
+}
 for (const bad of ["203 passing", "227 passing", "$203", "$227"]) {
   if (allText.includes(bad)) throw new Error(`superseded figure present: ${bad}`);
 }
@@ -186,4 +204,4 @@ if (/\b(159|203|227)\b/.test(allText)) {
   throw new Error("public discovery files cite an attestation-pending or uncited figure");
 }
 
-console.log("PASS: 7 offers, 7 direct payment links, 1 purchasable digital product with direct checkout, valid inline JSON-LD on both discovery pages, canonical + Open Graph URLs and sitemap proof page, 2 free browser-only tools, no-signup email request page, no external form/script, no BOM, no superseded figures");
+console.log("PASS: 7 offers with matching request options, GitHub commit URL structure, 7 direct payment links, 1 purchasable digital product with direct checkout, valid inline JSON-LD on both discovery pages, canonical + Open Graph URLs and sitemap proof page, 2 free browser-only tools, no-signup email request page, no external form/script, no BOM, no superseded figures");
