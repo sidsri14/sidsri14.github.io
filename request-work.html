@@ -25,9 +25,8 @@
       <div class="pill">NO SIGNUP · NO FEE · DIRECT EMAIL</div>
       <h1>Send a bounded implementation request</h1>
       <p>
-        This form only opens an email in your own mail client. It does not create an account, charge a card,
-        ask for wallet access, or send data to a third party. Work starts only after a written scope,
-        acceptance checks, and funded payment terms are agreed.
+        Prepare your request, then open it in your mail app or copy it into webmail.
+        Work starts after we agree on the scope, acceptance checks, price and payment terms in writing.
       </p>
       <div class="cta-row">
         <a class="btn btn-secondary" href="implementation-packages.html">Browse the fixed-scope offers</a>
@@ -80,18 +79,23 @@
           <label for="from">Your email address (required)</label><br />
           <input id="from" name="from" type="email" size="52" required />
         </p>
-        <p>
+        <p class="cta-row">
           <button class="btn btn-primary" type="submit">Open email with this request</button>
+          <button class="btn btn-secondary" id="copy-request" type="button">Copy request text</button>
         </p>
       </form>
+      <p id="request-status" role="status" aria-live="polite"></p>
+      <div id="request-preview-panel" hidden>
+        <label for="request-preview">Prepared email — copy and paste into your email service</label><br />
+        <textarea id="request-preview" rows="18" cols="70" readonly></textarea>
+      </div>
       <p>
-        If the button does not open your mail client, email
-        <a href="mailto:sidsri1502@gmail.com">sidsri1502@gmail.com</a> with the same details.
+        Send your request to <a href="mailto:sidsri1502@gmail.com">sidsri1502@gmail.com</a>.
+        You choose when to send the prepared email.
       </p>
       <p>
-        <strong>Disclosure:</strong> Independent AI-assisted developer based in Lucknow, India. No senior,
-        agency, tenure, audit, or production-outage claim.
-        No wallet, crypto, PayPal, GST, KYC, card-auth, paid upgrade, or legal-checkbox handling.
+        <strong>Disclosure:</strong> I work independently from Lucknow, India and use AI for research,
+        coding and drafting, followed by technical review and automated checks.
       </p>
     </section>
 
@@ -101,9 +105,12 @@
     </footer>
   </div>
   <script>
-    document.getElementById("request-form").addEventListener("submit", function (event) {
-      event.preventDefault();
-      var form = event.currentTarget;
+    var requestForm = document.getElementById("request-form");
+    var previewPanel = document.getElementById("request-preview-panel");
+    var preview = document.getElementById("request-preview");
+    var requestStatus = document.getElementById("request-status");
+
+    function buildRequest() {
       var value = function (id) { return document.getElementById(id).value.trim(); };
       var subject = "Fixed-scope request: " + value("package");
       var body = [
@@ -125,7 +132,40 @@
         "",
         "I understand that scope, acceptance checks and funded payment terms must be agreed in writing before work starts."
       ].join("\n");
-      window.location.href = "mailto:sidsri1502@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      return { subject: subject, body: body };
+    }
+
+    requestForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var request = buildRequest();
+      window.location.href = "mailto:sidsri1502@gmail.com?subject=" + encodeURIComponent(request.subject) + "&body=" + encodeURIComponent(request.body);
+    });
+
+    requestForm.addEventListener("input", function () {
+      previewPanel.hidden = true;
+      preview.value = "";
+      requestStatus.textContent = "";
+    });
+
+    document.getElementById("copy-request").addEventListener("click", async function () {
+      if (!requestForm.reportValidity()) return;
+      var request = buildRequest();
+      var text = "To: sidsri1502@gmail.com\nSubject: " + request.subject + "\n\n" + request.body;
+      preview.value = text;
+      previewPanel.hidden = false;
+      preview.focus();
+      preview.select();
+      requestStatus.textContent = "Copy the prepared text below, then paste it into your email service and send it to sidsri1502@gmail.com.";
+      try {
+        await navigator.clipboard.writeText(text);
+        if (preview.value === text) {
+          requestStatus.textContent = "Request copied. Paste it into your email service and send it to sidsri1502@gmail.com.";
+        }
+      } catch (error) {
+        if (preview.value === text) {
+          requestStatus.textContent = "Copy the prepared text below, then paste it into your email service and send it to sidsri1502@gmail.com.";
+        }
+      }
     });
   </script>
 </body>
