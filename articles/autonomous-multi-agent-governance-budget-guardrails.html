@@ -3,108 +3,65 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Autonomous Multi-Agent Governance: Preventing Runaway LLM Token Drain with Pre-Debit Budget Reservations — Siddharth Srivastava</title>
-  <meta name="description" content="How to protect AI agent meshes from runaway token spend and cascading API outages using semantic complexity routing and pre-debit budget reservations." />
+  <title>Budget Reservations and Failover: Prototype Boundaries - Siddharth Srivastava</title>
+  <meta name="description" content="An independent, AI-assisted project note on local budget reservations, heuristic routing, mock completions and failure handling. Includes source links and explicit measurement limits." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="../styles.css" />
 </head>
 <body>
   <div class="container">
     <header class="topbar">
-      <div class="brand"><a href="../index.html">← Siddharth Srivastava (@sidsri14)</a></div>
+      <div class="brand"><a href="../index.html">Siddharth Srivastava (@sidsri14)</a></div>
       <nav class="nav-links">
-        <a href="../index.html#services">Services ($60/hr)</a>
+        <a href="../index.html#services">Services</a>
         <a href="../index.html#kits">Starter Kits</a>
-        <a href="https://www.upwork.com/freelancers/~01f93f1a56b9ef1b8d" target="_blank" rel="noopener">Upwork</a>
+        <a href="../request-work.html">Request Work</a>
       </nav>
     </header>
     <article class="article-body">
-      <hr/>
-      <h1>Autonomous Multi-Agent Governance: Preventing Runaway LLM Token Drain with Pre-Debit Budget Reservations</h1>
-      <p class="subtitle">By Siddharth Srivastava (@sidsri14) • Systems Engineer & Open Source Contributor</p>
-      <p>As autonomous AI agents evolve from static question-answering scripts into recursive multi-step orchestrators—browsing decentralized sites, executing tools, and communicating across agent swarms—engineering teams face two critical failure modes: <strong>unbounded wallet drain</strong> and <strong>cascading provider outages</strong>.</p>
-      
-      <p>When an agent enters an infinite reasoning loop or falls victim to an indirect prompt injection that forces recursive search iterations, standard unmetered API calls can burn hundreds of dollars in commercial API credits in minutes. Conversely, when an upstream LLM provider rate-limits requests (HTTP 429), single-provider agent meshes collapse completely.</p>
-      
-      <p>This article breaks down the architecture of <strong>pre-debit budget governance</strong>, <strong>semantic complexity routing</strong>, and <strong>circuit-breaker failover</strong> to make multi-agent systems deterministic and resilient.</p>
-      
-      <hr/>
-      <h2>1. The Problem with Post-Execution Billing in Agent Meshes</h2>
-      <p>Most commercial LLM wrappers use post-execution accounting: the application sends a prompt, streams the completion, counts the tokens returned in the usage payload, and logs the cost. While acceptable for human chat interfaces, this model is catastrophic for autonomous agent meshes:</p>
-      <ol>
-        <li><strong>Infinite Tool-Call Loops:</strong> An agent failing to parse an unexpected JSON structure may retry the same failing tool call indefinitely. Under post-execution billing, the budget ceiling is only checked <em>after</em> the money has already been spent.</li>
-        <li><strong>Context Window Ballooning:</strong> As multi-agent swarms accumulate conversation history and scratchpad states, each subsequent iteration consumes exponential tokens. A prompt that cost $0.002 on step 1 can cost $0.15 on step 20.</li>
-        <li><strong>Adversarial Prompt Injections:</strong> Malicious external web content can instruct an agent to summarize an entire encyclopedia or repeatedly query high-parameter reasoning models.</li>
-      </ol>
+      <h1>Budget Reservations and Failover: Prototype Boundaries</h1>
+      <p class="subtitle">By Siddharth Srivastava - independent, AI-assisted project and open-source work.</p>
+      <p><strong>Updated December 2, 2026:</strong> earlier savings, latency and availability figures were not supported by live measurements and have been removed. This article describes prototype behavior, not a production deployment or customer result.</p>
 
-      <hr/>
-      <h2>2. Architecture: Pre-Debit Budget Reservations</h2>
-      <p>To eliminate runaway spend, systems must implement <strong>pre-debit budget reservations</strong>. Before any LLM inference request is dispatched over the wire, the governance proxy calculates an upper-bound cost based on prompt token length and maximum allowed completion tokens. It then atomically locks this reservation against the agent's virtual key.</p>
+      <h2>Why reserve before a request?</h2>
+      <p>A usage check followed by a later increment leaves a gap: multiple workers can each see the same unused allowance before any of them records usage. Reserving an estimate before dispatch can account for work already in flight. Whether that is safe depends on the scope of the shared state, the estimate and the failure policy.</p>
+      <p>In <a href="https://github.com/sidsri14/otari-agent-sentinel" target="_blank" rel="noopener">Otari Agent Sentinel</a>, I explored this lifecycle with a TypeScript prototype. It uses a local quota store, a rule-based classifier and a candidate-model router. These components demonstrate control flow; they do not establish a distributed billing system or a hard spending cap.</p>
 
-      <pre><code>[ Autonomous Agent / Tool Runner ]
-                 |
-                 v
-   +-----------------------------+
-   |  Pre-Debit Budget Governor  |
-   +-----------------------------+
-                 |
-      [ Check Remaining Balance ]
-                 |
-        +--------+--------+
-        |                 |
-  [ Exceeds Cap ]   [ Within Cap ]
-        |                 |
-    REJECT 402       Reserve Max Cost
-  (0 tokens burnt)   (Virtual Key Lock)
-                          |
-                          v
-               [ Upstream LLM Gateway ]
-                          |
-                  [ Execution Returns ]
-                          |
-                          v
-             [ Reconcile Actual Usage ]
-             [ Refund Unused Delta    ]</code></pre>
+      <h2>The lifecycle in the source</h2>
+      <pre><code>classify the request and choose candidate models
+for each attempted candidate:
+    reserve its estimated cost against the local quota
+    call the configured client
+    on a successful response, reconcile the returned usage
+    on an error, release the local reservation
+    either try the next candidate or return the error</code></pre>
+      <p>This is a summary of <a href="https://github.com/sidsri14/otari-agent-sentinel/blob/f9f206479b4b21f137aec671715d8a7e49917178/src/agent-sentinel.ts" target="_blank" rel="noopener">the task orchestration</a>, not a complete copy-and-paste integration. A denied reservation stops this orchestration before its next provider attempt. It says nothing about other processes, earlier calls or charges already incurred.</p>
 
-      <p>If the reservation exceeds the agent's allocated budget ceiling, execution is halted immediately with an HTTP 402 (Payment Required) or custom governance error. <strong>Zero tokens are burned</strong>, and human intervention or automated supervisor intervention is required to unlock further budget.</p>
+      <h2>Local reservation is not distributed reservation</h2>
+      <p><a href="https://github.com/sidsri14/otari-agent-sentinel/blob/f9f206479b4b21f137aec671715d8a7e49917178/src/budget-governor.ts" target="_blank" rel="noopener">BudgetGovernor</a> keeps quotas and reservations in JavaScript Maps. Its check and update are synchronous within one instance. Separate worker processes do not share those Maps, and a process restart loses their contents. Calling this a distributed or cross-worker atomic cap would overstate the implementation.</p>
+      <p>A related independent <a href="https://github.com/sidsri14/resilient-ai-worker-kit/blob/7c6a80f/ATOMIC-BUDGET.md" target="_blank" rel="noopener">BullMQ/Redis prototype</a> implements reserve/settle using Lua on one Redis key. Its documented tests use an in-memory substitute; they do not establish live Redis reliability, cross-region coordination or provider-side spending enforcement.</p>
 
-      <hr/>
-      <h2>3. Semantic Complexity Routing: Tiering Model Costs</h2>
-      <p>Not every agent task warrants a frontier reasoning model costing $0.015/1k tokens. Up to 80% of internal agent operations—such as intent extraction, JSON schema normalization, heartbeats, and status pings—can be executed by fast open-weight models with sub-second latency.</p>
-      
-      <p>The architecture classifies incoming tasks into three discrete complexity tiers:</p>
+      <h2>Routing rules are not model evaluations</h2>
+      <p>The <a href="https://github.com/sidsri14/otari-agent-sentinel/blob/f9f206479b4b21f137aec671715d8a7e49917178/src/complexity-classifier.ts" target="_blank" rel="noopener">classifier</a> uses keywords, code markers and text length. Its confidence values come from rules, not a calibrated evaluation. Before using such a policy for real tasks, a team would need to evaluate output quality and failure cases on representative data.</p>
+      <p>The <a href="https://github.com/sidsri14/otari-agent-sentinel/blob/f9f206479b4b21f137aec671715d8a7e49917178/src/circuit-breaker-router.ts" target="_blank" rel="noopener">router</a> starts with configured price and latency fields, selects candidates and updates local health state after calls. Those starting values are not measured inference latency or verified current provider prices.</p>
+
+      <h2>What the demonstration actually measures</h2>
+      <p>The <a href="https://github.com/sidsri14/otari-agent-sentinel/blob/f9f206479b4b21f137aec671715d8a7e49917178/src/otari-client.ts" target="_blank" rel="noopener">default mock client</a> waits for an artificial delay and derives usage from text length. It does not execute a model. Verification or audit language returned by that mock is fixed demonstration text. The cost calculation compares configured rates with a hypothetical baseline; it does not measure a paid invoice or an organisation's savings.</p>
+      <p>The existing test suite passes in forced mock mode and exercises classification, quota handling, routing failures and task lifecycle behavior. Those results support the tested local paths. They do not establish production throughput, availability, model quality, gateway compatibility or billing accuracy.</p>
+
+      <h2>Failure handling needs its own accounting policy</h2>
       <ul>
-        <li><code>FAST_OPEN_WEIGHT</code>: Small, single-turn prompts (Llama-3.1-8B, Mistral-7B). Estimated cost: $0.0001 / 1k tokens.</li>
-        <li><code>BALANCED_CODE</code>: Code transformations, unit test generation, and standard agent tool parsing (Qwen-2.5-Coder-32B). Estimated cost: $0.001 / 1k tokens.</li>
-        <li><code>REASONING_FRONTIER</code>: Multi-hop reasoning, formal verification, and architectural design (DeepSeek-R1, Claude-3.5-Sonnet). Estimated cost: $0.015 / 1k tokens.</li>
+        <li>A timeout or interrupted response can leave actual provider usage unknown. Releasing a local reservation is not proof that a request cost nothing.</li>
+        <li>A fallback can use a different model with different prices, output behavior and data-handling terms.</li>
+        <li>If every candidate fails, the caller must receive a failure. A retry chain cannot guarantee availability.</li>
+        <li>Provider limits, persistent shared accounting and reconciliation of ambiguous calls need separate implementation and validation.</li>
       </ul>
-
-      <p>Routing routine queries away from the frontier tier slashes organizational inference costs by <strong>60% to 92%</strong> while preserving sub-second turnaround times for interactive tools.</p>
-
-      <hr/>
-      <h2>4. Circuit-Breaker Cascades for 99.99% Availability</h2>
-      <p>When an upstream endpoint returns HTTP 429 (Too Many Requests) or HTTP 503 (Service Unavailable), a production gateway must never allow the error to bubble up to the agent runtime. The circuit-breaker router maintains rolling error counters per model endpoint.</p>
-      <p>Upon detecting a threshold of consecutive failures, the primary model is marked as degraded, and subsequent traffic automatically fails over to pre-configured fallback models in the same tier in single-digit milliseconds.</p>
-
-      <hr/>
-      <h2>5. Reference Implementation: Otari Agent Sentinel</h2>
-      <p>We built and open-sourced <a href="https://github.com/sidsri14/otari-agent-sentinel" target="_blank" rel="noopener"><strong>Otari Agent Sentinel</strong></a> as a reference implementation of this architecture on the Mozilla Otari Gateway. It includes:</p>
-      <ul>
-        <li>Deterministic virtual key budget management with thread-safe atomic reservations.</li>
-        <li>Zero-dependency semantic task classification.</li>
-        <li>Self-healing circuit-breaker router with automatic failover cascades.</li>
-        <li>12/12 automated unit and integration tests passing in CI.</li>
-      </ul>
-
-      <p>View the repository and documentation on GitHub: <a href="https://github.com/sidsri14/otari-agent-sentinel" target="_blank" rel="noopener">github.com/sidsri14/otari-agent-sentinel</a>.</p>
+      <p>The client includes an optional OpenAI-shaped HTTP path to a configured endpoint. No live Mozilla/Otari integration or endorsement is established by the mock tests.</p>
 
       <div class="cta-box">
-        <h3>Building Resilient Agent Infrastructure?</h3>
-        <p>If your team is deploying LLM agents to production and needs fail-safe budget controls, automated fallback routing, or distributed OpenTelemetry tracing, check out our commercial engineering kits or hire us for remote consulting.</p>
-        <p>
-          <a class="btn" href="../index.html#kits">Explore Starter Kits ($39+)</a>
-          <a class="btn secondary" href="../index.html#services">Consulting Services ($60/hr)</a>
-        </p>
+        <h3>Have a bounded backend task?</h3>
+        <p>I work independently with AI assistance, technical review and automated checks. We agree the deliverable, acceptance checks and payment terms before work begins.</p>
+        <p><a class="btn" href="../request-work.html">Discuss a Paid Task</a> <a class="btn secondary" href="../implementation-packages.html">View Scoped Offers</a></p>
       </div>
     </article>
   </div>
