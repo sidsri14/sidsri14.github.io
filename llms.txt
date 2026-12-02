@@ -27,6 +27,10 @@
   - Searchable Contra service: https://contra.com/s/UcXLRcRB-multi-repo-ci-reliability-sprint-up-to-5-repos
 - One-repo security hygiene pass — USD 150 fixed scope — direct no-signup payment link: https://contra.com/payment-link/MMxTH8I0-one-repo-security-hygiene-pass
 
+- Security Header + CSP Review — USD 49 fixed scope for one site — https://contra.com/products/KRZeuFJ2-security-header-csp-review-fixed-fee-dollar49
+  - Fund the agreed review: https://contra.com/payment-link/EisZeHf3-security-header-csp-review-fixed-fee-dollar49
+  - Offline review of supplied header/CSP exports; prioritised findings, patched snippet and rollback notes, Markdown/PDF within two business days of a funded order. Agree scope/inputs before funding; no credentials, live access, penetration testing or certification.
+
 ## Digital product (immediate download)
 
 - CI Reliability Kit v1 - Node/TypeScript GitHub Actions + offline — USD 29 — https://contra.com/products/r2Kkh8UK-ci-reliability-kit-v1-nodetype-script-git-hub-actions-offline

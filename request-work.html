@@ -48,6 +48,7 @@
             <option value="One bounded issue + regression test PR — USD 75">One bounded issue + regression test PR — USD 75</option>
             <option value="Multi-repo CI reliability sprint - up to 5 repos — USD 5000">Multi-repo CI reliability sprint - up to 5 repos — USD 5000</option>
             <option value="One-repo security hygiene pass — USD 150">One-repo security hygiene pass — USD 150</option>
+            <option value="Security Header + CSP Review — USD 49">Security Header + CSP Review — USD 49</option>
             <option value="Custom bounded implementation — quote after written scope">Custom bounded implementation — quote after written scope</option>
           </select>
         </p>
@@ -109,6 +110,10 @@
     var previewPanel = document.getElementById("request-preview-panel");
     var preview = document.getElementById("request-preview");
     var requestStatus = document.getElementById("request-status");
+
+    if (new URLSearchParams(window.location.search).get("offer") === "header-csp-review") {
+      document.getElementById("package").value = "Security Header + CSP Review — USD 49";
+    }
 
     function buildRequest() {
       var value = function (id) { return document.getElementById(id).value.trim(); };

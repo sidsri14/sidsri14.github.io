@@ -19,7 +19,7 @@ for (const file of files) {
 }
 
 const feed = JSON.parse(fs.readFileSync("offers.json", "utf8"));
-if (feed.itemListElement.length !== 7) throw new Error("offer count is not 7");
+if (feed.itemListElement.length !== 8) throw new Error("offer count is not 8");
 if (feed.requestUrl !== "https://sidsri14.github.io/request-work.html") {
   throw new Error("offer feed does not declare the request URL");
 }
@@ -84,6 +84,7 @@ const PAYMENT_LINKS = [
   "https://contra.com/payment-link/emMQcx5Z-token-2022-starter-ci-and-fee-math-repair",
   "https://contra.com/payment-link/ftNK8ixa-multi-repo-ci-reliability-sprint-up-to-5-repos",
   "https://contra.com/payment-link/MMxTH8I0-one-repo-security-hygiene-pass",
+  "https://contra.com/payment-link/EisZeHf3-security-header-csp-review-fixed-fee-dollar49",
 ];
 for (const url of PAYMENT_LINKS) {
   if (!html.includes(url)) throw new Error(`storefront missing payment link: ${url}`);
@@ -123,7 +124,7 @@ for (const [file, source, expectProduct] of [
   if (!Array.isArray(graph)) throw new Error(`${file} JSON-LD has no @graph`);
   const catalog = graph.find(node => node["@type"] === "OfferCatalog");
   if (!catalog) throw new Error(`${file} JSON-LD has no OfferCatalog`);
-  if (catalog.itemListElement.length !== 7) throw new Error(`${file} JSON-LD offer count is not 7`);
+  if (catalog.itemListElement.length !== 8) throw new Error(`${file} JSON-LD offer count is not 8`);
   for (const url of urls) {
     if (!source.includes(url)) throw new Error(`${file} missing checkout link: ${url}`);
   }
@@ -204,4 +205,4 @@ if (/\b(159|203|227)\b/.test(allText)) {
   throw new Error("public discovery files cite an attestation-pending or uncited figure");
 }
 
-console.log("PASS: 7 offers with matching request options, GitHub commit URL structure, 7 direct payment links, 1 purchasable digital product with direct checkout, valid inline JSON-LD on both discovery pages, canonical + Open Graph URLs and sitemap proof page, 2 free browser-only tools, no-signup email request page, no external form/script, no BOM, no superseded figures");
+console.log("PASS: 8 offers with matching request options, GitHub commit URL structure, 8 direct payment links, 1 purchasable digital product with direct checkout, valid inline JSON-LD on both discovery pages, canonical + Open Graph URLs and sitemap proof page, 2 free browser-only tools, no-signup email request page, no external form/script, no BOM, no superseded figures");
