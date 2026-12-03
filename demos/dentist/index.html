@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brightcare Dental — Family Dentist in Indiranagar, Bengaluru</title>
+<meta name="description" content="Brightcare Dental: gentle family dentistry in Indiranagar. Same-week appointments, transparent pricing, evening slots. Book online or call.">
+<link rel="canonical" href="https://sidsri14.github.io/demos/dentist/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Brightcare Dental — Family Dentist in Indiranagar, Bengaluru">
+<meta property="og:description" content="Same-week appointments, clear prices before treatment, evening slots. Two minutes from Indiranagar metro.">
+<meta property="og:image" content="https://sidsri14.github.io/demos/og-dentist.jpg">
+<meta property="og:url" content="https://sidsri14.github.io/demos/dentist/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* Base styles for local-business demo sites.
+   No external fonts, no CDN, no dependencies. Mobile-first. */
+
+:root {
+  --bg: #ffffff;
+  --surface: #f6f7f9;
+  --text: #14161a;
+  --muted: #5b6470;
+  --line: #e3e6ea;
+  --brand: #0f62fe;
+  --brand-ink: #ffffff;
+  --accent: #12b886;
+  --radius: 14px;
+  --shadow: 0 10px 30px rgba(16, 24, 40, 0.08);
+  --maxw: 1120px;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.6;
+  font-size: 17px;
+}
+
+img { max-width: 100%; display: block; }
+
+a { color: inherit; }
+
+.wrap {
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Skip link for keyboard users */
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--text);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 0 0 8px 0;
+  z-index: 100;
+}
+.skip:focus { left: 0; }
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: saturate(140%) blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  font-size: 1.05rem;
+}
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--brand);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+.header-nav {
+  display: none;
+  gap: 22px;
+  font-size: 0.95rem;
+}
+.header-nav a { text-decoration: none; color: var(--muted); }
+.header-nav a:hover { color: var(--text); }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 20px;
+  border-radius: 999px;
+  font-weight: 650;
+  font-size: 0.98rem;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--brand); color: var(--brand-ink); box-shadow: var(--shadow); }
+.btn-primary:hover { background: #0b4fd0; }
+.btn-ghost { background: transparent; border-color: var(--line); color: var(--text); }
+.btn-ghost:hover { background: var(--surface); }
+.btn-lg { padding: 16px 26px; font-size: 1.02rem; }
+
+/* Hero */
+.hero {
+  padding: 56px 0 40px;
+  background:
+    radial-gradient(900px 420px at 15% -10%, rgba(15, 98, 254, 0.10), transparent 60%),
+    radial-gradient(700px 380px at 95% 0%, rgba(18, 184, 134, 0.10), transparent 55%),
+    var(--bg);
+}
+.hero-grid { display: grid; gap: 36px; align-items: center; }
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand);
+  background: rgba(15, 98, 254, 0.08);
+  padding: 7px 12px;
+  border-radius: 999px;
+}
+h1 {
+  font-size: clamp(2rem, 6vw, 3.3rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin: 18px 0 14px;
+}
+.lede { font-size: clamp(1.02rem, 2.4vw, 1.18rem); color: var(--muted); margin: 0 0 24px; max-width: 56ch; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.trust-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 24px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.trust-row span { display: inline-flex; align-items: center; gap: 7px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
+
+.hero-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+.hero-card h2 { margin: 0 0 4px; font-size: 1.1rem; letter-spacing: -0.01em; }
+.hero-card p { margin: 0 0 16px; color: var(--muted); font-size: 0.94rem; }
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 0.84rem; font-weight: 650; margin-bottom: 6px; }
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.95rem;
+  background: #fff;
+  color: var(--text);
+}
+.field textarea { min-height: 84px; resize: vertical; }
+.field input:focus,
+.field select:focus,
+.field textarea:focus { outline: 3px solid rgba(15, 98, 254, 0.18); border-color: var(--brand); }
+.fineprint { font-size: 0.78rem; color: var(--muted); margin: 10px 0 0; }
+
+/* Sections */
+section { padding: 56px 0; }
+section.alt { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.section-head { max-width: 62ch; margin-bottom: 30px; }
+.section-head h2 { font-size: clamp(1.5rem, 4vw, 2.1rem); letter-spacing: -0.02em; margin: 0 0 10px; }
+.section-head p { color: var(--muted); margin: 0; }
+
+/* Cards */
+.grid { display: grid; gap: 18px; }
+.grid-3 { grid-template-columns: 1fr; }
+@media (min-width: 760px) {
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .header-nav { display: flex; }
+  .hero-grid { grid-template-columns: 1.15fr 0.85fr; }
+}
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px;
+}
+.card h3 { margin: 0 0 8px; font-size: 1.06rem; letter-spacing: -0.01em; }
+.card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.card .icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 98, 254, 0.09);
+  color: var(--brand);
+  margin-bottom: 14px;
+  font-weight: 800;
+}
+
+/* List with checks */
+.checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.checks li { display: flex; gap: 11px; align-items: flex-start; font-size: 0.97rem; }
+.checks li::before {
+  content: "✓";
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(18, 184, 134, 0.14);
+  color: #0b7a58;
+  font-size: 0.8rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  margin-top: 2px;
+}
+
+/* Reviews */
+.review { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.stars { color: #f59f00; letter-spacing: 2px; font-size: 0.95rem; }
+.review blockquote { margin: 10px 0 12px; font-size: 0.97rem; }
+.review cite { font-style: normal; font-size: 0.86rem; color: var(--muted); }
+
+/* Hours / info table */
+.info-grid { display: grid; gap: 16px; }
+.hours { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.hours th, .hours td { text-align: left; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.hours th { font-weight: 600; }
+.hours td { text-align: right; color: var(--muted); }
+
+/* FAQ */
+details {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 10px;
+}
+details summary { cursor: pointer; font-weight: 650; }
+details p { margin: 10px 0 0; color: var(--muted); }
+
+/* CTA band */
+.cta-band {
+  background: linear-gradient(135deg, #0f62fe 0%, #0b3fa8 100%);
+  color: #fff;
+  border-radius: 20px;
+  padding: 34px 26px;
+  display: grid;
+  gap: 18px;
+  align-items: center;
+}
+.cta-band h2 { margin: 0 0 8px; font-size: clamp(1.4rem, 3.6vw, 1.9rem); letter-spacing: -0.02em; }
+.cta-band p { margin: 0; opacity: 0.9; }
+.cta-band .btn-primary { background: #fff; color: #0b3fa8; }
+.cta-band .btn-primary:hover { background: #eef3ff; }
+@media (min-width: 820px) {
+  .cta-band { grid-template-columns: 1fr auto; padding: 40px 40px; }
+}
+
+/* Footer */
+.site-footer { padding: 40px 0 90px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
+.footer-grid { display: grid; gap: 22px; }
+.footer-grid a { color: var(--muted); text-decoration: none; }
+.footer-grid a:hover { color: var(--text); text-decoration: underline; }
+.footer-brand { font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+
+/* Sticky mobile call bar */
+.callbar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 60;
+  display: flex;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px;
+  box-shadow: 0 -6px 24px rgba(16, 24, 40, 0.12);
+}
+.callbar .btn { flex: 1; }
+@media (min-width: 820px) { .callbar { display: none; } }
+
+/* Utilities */
+.center { text-align: center; }
+.mt-24 { margin-top: 24px; }
+.small { font-size: 0.88rem; color: var(--muted); }
+.badge {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(18, 184, 134, 0.12);
+  color: #0b7a58;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
+
+</style>
+<style>
+  :root { --brand: #0f62fe; }
+  .treatment { display: flex; gap: 14px; }
+  .price { font-weight: 700; color: var(--text); }
+  .proof-strip { display: flex; flex-wrap: wrap; gap: 14px 28px; padding: 18px 0 0; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top"><span class="brand-mark">BC</span> Brightcare Dental</a>
+    <nav class="header-nav" aria-label="Primary">
+      <a href="#treatments">Treatments</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#visit">Visit</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary" href="tel:+918000000000">Call 0800 000 000</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Open Mon–Sat · Evening slots</span>
+        <h1>Dentistry that doesn’t make you dread the chair.</h1>
+        <p class="lede">Same-week appointments, clear prices before treatment starts, and a team that explains what it’s doing and why. Two minutes from Indiranagar metro.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="#book">Book an appointment</a>
+          <a class="btn btn-ghost btn-lg" href="tel:+918000000000">Call the clinic</a>
+        </div>
+        <div class="proof-strip">
+          <span>4.9 average from 312 reviews</span>
+          <span>Emergency slots held daily</span>
+          <span>Cashless insurance accepted</span>
+        </div>
+      </div>
+
+      <div class="hero-card" id="book">
+        <h2>Request an appointment</h2>
+        <p>We reply within one working hour during clinic time.</p>
+        <form action="mailto:hello@brightcaredental.example" method="post" enctype="text/plain">
+          <div class="field">
+            <label for="name">Your name</label>
+            <input id="name" name="name" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="phone">Phone number</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" required>
+          </div>
+          <div class="field">
+            <label for="reason">What do you need?</label>
+            <select id="reason" name="reason">
+              <option>Check-up and cleaning</option>
+              <option>Tooth pain</option>
+              <option>Braces or aligners</option>
+              <option>Implants</option>
+              <option>Something else</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="when">Preferred day and time</label>
+            <input id="when" name="when" placeholder="e.g. Saturday morning">
+          </div>
+          <button class="btn btn-primary" type="submit" style="width:100%">Request appointment</button>
+          <p class="fineprint">No spam, no reminder calls you didn’t ask for. Demo form — connects to your booking system or inbox on delivery.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="treatments">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Everything a family needs, under one roof</h2>
+        <p>General and cosmetic dentistry with a single team, so you’re not repeating your history at every visit.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card">
+          <div class="icon">1</div>
+          <h3>Check-ups and cleaning</h3>
+          <p>Full examination, digital X-rays where needed, scale and polish. You leave knowing exactly what (if anything) needs doing next.</p>
+        </article>
+        <article class="card">
+          <div class="icon">2</div>
+          <h3>Pain relief and root canals</h3>
+          <p>Same-day assessment for toothache, with single-visit root canal treatment where the tooth allows it.</p>
+        </article>
+        <article class="card">
+          <div class="icon">3</div>
+          <h3>Braces and clear aligners</h3>
+          <p>Orthodontic options for adults and teens, including a 3D preview of the expected result before you commit.</p>
+        </article>
+        <article class="card">
+          <div class="icon">4</div>
+          <h3>Implants and crowns</h3>
+          <p>Replacement teeth planned with a scan, a written treatment plan and a fixed price per stage.</p>
+        </article>
+        <article class="card">
+          <div class="icon">5</div>
+          <h3>Whitening</h3>
+          <p>In-clinic or take-home whitening, with shade photos before and after so the result is measurable.</p>
+        </article>
+        <article class="card">
+          <div class="icon">6</div>
+          <h3>Kids’ dentistry</h3>
+          <p>Short, friendly visits, fluoride and sealants, and a first-visit approach built around not frightening a five-year-old.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Prices before treatment, not after</h2>
+        <p>Consultation fee is adjusted against treatment on the same day. Written estimate for anything above a routine clean.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>Consultation</h3>
+          <p class="price">₹500</p>
+          <p>Includes examination and a written plan. Adjusted against same-day treatment.</p>
+        </div>
+        <div class="card">
+          <h3>Scale and polish</h3>
+          <p class="price">₹1,800</p>
+          <p>45 minutes, including staining removal and home-care advice.</p>
+        </div>
+        <div class="card">
+          <h3>Root canal (single visit)</h3>
+          <p class="price">From ₹6,500</p>
+          <p>Price confirmed after X-ray; crown quoted separately and never bundled.</p>
+        </div>
+      </div>
+      <p class="small mt-24">Sample pricing for layout purposes. Real numbers come from your fee schedule.</p>
+    </div>
+  </section>
+
+  <section class="alt" id="reviews">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>What patients say</h2>
+        <p>Real review text, pulled from your Google Business Profile — not invented testimonials.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="review">
+          <div class="stars" aria-label="5 out of 5">★★★★★</div>
+          <blockquote>“I’ve avoided dentists for years. They talked me through every step and it genuinely didn’t hurt.”</blockquote>
+          <cite>— Priya M., check-up and filling</cite>
+        </div>
+        <div class="review">
+          <div class="stars" aria-label="5 out of 5">★★★★★</div>
+          <blockquote>“Got a Saturday slot the same week, price confirmed before they started. No surprise bill.”</blockquote>
+          <cite>— Arjun K., root canal</cite>
+        </div>
+        <div class="review">
+          <div class="stars" aria-label="5 out of 5">★★★★★</div>
+          <blockquote>“My daughter actually asked when we’re going back. That says everything.”</blockquote>
+          <cite>— Sneha R., kids’ dentistry</cite>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="visit">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Find us</h2>
+        <p>Ground floor, wheelchair accessible, parking behind the building.</p>
+      </div>
+      <div class="info-grid" style="grid-template-columns:1fr; gap:24px">
+        <div class="card">
+          <h3>Brightcare Dental</h3>
+          <p>12th Main Road, Indiranagar, Bengaluru 560038<br>
+          <a href="tel:+918000000000">0800 000 000</a> · <a href="mailto:hello@brightcaredental.example">hello@brightcaredental.example</a></p>
+          <table class="hours" aria-label="Opening hours">
+            <tr><th>Monday – Friday</th><td>9:30 – 19:30</td></tr>
+            <tr><th>Saturday</th><td>9:30 – 14:00</td></tr>
+            <tr><th>Sunday</th><td>Emergency only</td></tr>
+          </table>
+          <p class="small" style="margin-top:14px"><a href="https://maps.google.com/?q=Indiranagar+Bengaluru">Open in Google Maps →</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="faq">
+    <div class="wrap" style="max-width:820px">
+      <div class="section-head"><h2>Questions people actually ask</h2></div>
+      <details><summary>Do you take insurance?</summary><p>We accept cashless claims from major insurers and will confirm your cover before treatment starts. If it’s reimbursement-only, we give you an itemised bill and treatment codes.</p></details>
+      <details><summary>What happens at a first visit?</summary><p>A 20-minute examination, X-rays only if clinically needed, and a written plan with prices. Nothing is started on the same visit unless it’s an emergency and you agree.</p></details>
+      <details><summary>Can I bring my child?</summary><p>Yes. Children’s appointments are booked in quieter slots, and there’s a small waiting area with books away from the treatment rooms.</p></details>
+      <details><summary>How do I pay?</summary><p>Card, UPI and cash. For treatment over ₹10,000 we can split payment across stages.</p></details>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="cta-band">
+        <div>
+          <h2>Book this week, not next month</h2>
+          <p>Evening and Saturday slots open up every Monday morning.</p>
+        </div>
+        <a class="btn btn-primary btn-lg" href="#book">Request an appointment</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <div class="footer-brand"><span class="brand-mark">BC</span> Brightcare Dental</div>
+      <p>12th Main Road, Indiranagar, Bengaluru 560038</p>
+    </div>
+    <div>
+      <p><a href="#treatments">Treatments</a> · <a href="#pricing">Pricing</a> · <a href="#faq">FAQ</a></p>
+      <p><a href="tel:+918000000000">0800 000 000</a> · <a href="mailto:hello@brightcaredental.example">hello@brightcaredental.example</a></p>
+    </div>
+    <p class="small">Demo template. Business name, phone and address are placeholders; reviews and prices are illustrative.</p>
+  </div>
+</footer>
+
+<div class="callbar">
+  <a class="btn btn-ghost" href="#book">Book</a>
+  <a class="btn btn-primary" href="tel:+918000000000">Call now</a>
+</div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dentist",
+  "name": "Brightcare Dental",
+  "image": "https://example.com/brightcare.jpg",
+  "telephone": "+91-800-000-0000",
+  "email": "hello@brightcaredental.example",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "12th Main Road, Indiranagar",
+    "addressLocality": "Bengaluru",
+    "postalCode": "560038",
+    "addressRegion": "Karnataka",
+    "addressCountry": "IN"
+  },
+  "openingHoursSpecification": [
+    {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"], "opens": "09:30", "closes": "19:30"},
+    {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:30", "closes": "14:00"}
+  ],
+  "priceRange": "₹₹",
+  "aggregateRating": {"@type": "AggregateRating", "ratingValue": "4.9", "reviewCount": "312"}
+}
+</script>
+</body>
+</html>
