@@ -35,7 +35,7 @@
 
 - CI Reliability Kit v1 - Node/TypeScript GitHub Actions + offline — USD 29 — https://contra.com/products/r2Kkh8UK-ci-reliability-kit-v1-nodetype-script-git-hub-actions-offline
   - Direct no-signup checkout: https://contra.com/payment-link/J4RRPBv5-ci-reliability-kit-v1-nodetype-script-git-hub-actions-offline
-  - Contents: two GitHub Actions workflow templates, a zero-dependency offer-feed verifier, two local browser tools, a working example feed and a setup guide. No account, telemetry or network calls; MIT licensed. The scripts are also free in public repositories; the price is for the packaged, documented bundle. Advertised product only, not received income.
+  - Contents: two GitHub Actions workflow templates, a zero-dependency offer-feed verifier, two local browser tools, a working example feed and a setup guide. The local verifier and browser tools need no account and make no network requests. GitHub Actions checkout, Node setup and dependency installation require network access; offline describes the local verification step. MIT licensed. The scripts are also free in public repositories; the price is for the packaged, documented bundle. Advertised product only, not received income.
 
 ## Proof boundaries
 
