@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fde-deploy-doctor — Forward Deployed Engineering preflight demo and case study</title>
+<meta name="description" content="Interactive demo and one-page case study for fde-deploy-doctor: customer-site deployment preflight checks, redacted reports and handoff runbook generation.">
+<style>
+  :root { --ink:#14161a; --muted:#5b6470; --line:#e3e6ea; --brand:#0f62fe; --ok:#047857; --bad:#b91c1c; --bg:#f8fafc; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); line-height:1.55; background:var(--bg); }
+  .wrap { max-width:980px; margin:0 auto; padding:0 20px 56px; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:16px 0; }
+  header .wrap { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-bottom:0; }
+  .brand { font-weight:800; letter-spacing:-.02em; color:inherit; text-decoration:none; }
+  nav a { color:var(--muted); text-decoration:none; margin-left:14px; font-size:.9rem; }
+  main { padding-top:28px; }
+  h1 { font-size:clamp(1.65rem,4vw,2.3rem); letter-spacing:-.03em; margin:0 0 8px; }
+  h2 { margin:34px 0 8px; font-size:1.25rem; }
+  h3 { margin:20px 0 6px; font-size:1rem; }
+  .lede { color:var(--muted); max-width:72ch; margin:0 0 22px; }
+  .badges span { display:inline-block; font-size:.76rem; font-weight:700; padding:2px 8px; border-radius:999px; margin:0 6px 6px 0; border:1px solid var(--line); background:#fff; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:14px 0; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin:10px 0 16px; }
+  button { background:var(--brand); color:#fff; border:0; border-radius:9px; padding:9px 14px; font-weight:650; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:.88rem; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#f1f5f9; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  tr:last-child td { border-bottom:0; }
+  .pass { color:var(--ok); font-weight:750; }
+  .fail { color:var(--bad); font-weight:750; }
+  .muted { color:var(--muted); }
+  pre { background:#101418; color:#e6edf3; padding:14px; border-radius:12px; overflow:auto; font-size:.8rem; line-height:1.5; }
+  code { font-family:ui-monospace,Consolas,monospace; font-size:.88em; }
+  .callout { border-left:4px solid var(--brand); background:#eff6ff; padding:12px 14px; border-radius:8px; margin:14px 0; }
+  ul { padding-left:20px; }
+  li { margin:4px 0; }
+  footer { color:var(--muted); font-size:.82rem; border-top:1px solid var(--line); margin-top:36px; padding-top:16px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="../">Siddharth Srivastava</a>
+  <nav>
+    <a href="https://github.com/sidsri14/fde-deploy-doctor">Source</a>
+    <a href="../llm-eval-gate/">LLMOps demo</a>
+    <a href="../model-drift-watch/">MLOps demo</a>
+    <a href="../#proof">All projects</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <h1>fde-deploy-doctor</h1>
+  <p class="lede">Forward-deployed deployment preflight and handoff runbook CLI. A JSON manifest checks environment variables (values redacted), files, HTTP/JSON health, TCP reachability, and disk headroom; failures become operator remediation steps and a rollback checklist.</p>
+  <div class="badges">
+    <span>Forward Deployed Engineering</span><span>Python 3.11+</span><span>0 runtime dependencies</span><span>17 local tests</span><span>GitHub Actions CI green</span>
+  </div>
+
+  <section class="card">
+    <h2>Live report viewer</h2>
+    <div class="row">
+      <button id="btnReady">Ready example</button>
+      <button id="btnBlocked" class="ghost">Blocked example</button>
+    </div>
+    <p id="summary" style="font-weight:750;"></p>
+    <table>
+      <thead><tr><th>Check</th><th>Type</th><th>Result</th><th>Detail</th><th>Remediation</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="muted" style="margin-top:10px;">Blocked example intentionally has an unset <code>OPENAI_API_KEY</code> and an unreachable customer gateway; local details are shortened for display.</p>
+  </section>
+
+  <h2>Case study</h2>
+  <div class="card">
+    <h3>Problem</h3>
+    <p>Customer-site deployments fail on ordinary prerequisites: missing env vars, unreadable config, closed ports, failing health endpoints, or low disk. Debugging these ad hoc during a go-live creates unclear handoffs and repeated mistakes.</p>
+    <h3>What I built</h3>
+    <ul>
+      <li>Manifest validation for <code>env</code>, <code>file</code>, <code>http</code>, <code>tcp</code>, and <code>disk</code> checks.</li>
+      <li>HTTP checks support expected status, dotted-path JSON assertions, and auth headers sourced from environment variables.</li>
+      <li>Secret-safe reporting: env values and header secrets are never placed in the JSON report or Markdown runbook.</li>
+      <li>JSON report + Markdown handoff runbook with blocking failures, remediation text, operator notes, and rollback/escalation checklist. Exit codes 0 ready / 1 not ready / 2 malformed.</li>
+    </ul>
+    <h3>Verification</h3>
+    <ul>
+      <li><code>python -m pytest -q</code> -> 17 passed in 3.26s, using a local HTTP server for status/JSON/auth checks.</li>
+      <li>Ready example: 3/3 checks passed; blocked example: 2/4 failed (missing key + gateway timeout).</li>
+      <li>GitHub Actions CI success (run 51644890786).</li>
+    </ul>
+    <h3>Honest limits</h3>
+    <p>Independent prototype, not production client work. Checks are point-in-time read-only probes; no automatic remediation, retries, dashboards, or credential validity check against providers. No customer data is used.</p>
+  </div>
+
+  <h2>Run locally</h2>
+  <pre>python -m pytest -q
+python -m fde_deploy_doctor \
+  --manifest examples/readiness.json \
+  --out report.json --markdown runbook.md</pre>
+
+  <div class="callout"><strong>Relevant to FDE roles:</strong> customer-site preflight, integration checks, secret handling, actionable handoff documentation, and rollback/escalation discipline.</div>
+
+  <footer>Independent AI-assisted prototype by <a href="https://github.com/sidsri14">Siddharth Srivastava</a>. Source: <a href="https://github.com/sidsri14/fde-deploy-doctor">github.com/sidsri14/fde-deploy-doctor</a>.</footer>
+</main>
+
+<script>
+const REPORTS = {
+  ready: {
+    label: 'READY: 3/3 checks passed for support-assistant (customer-staging)',
+    ready: true,
+    checks: [
+      {name:'runtime-path',type:'env',passed:true,detail:'environment variable PATH is present (value redacted)',remediation:'Ensure the service account has a valid PATH.'},
+      {name:'service-config',type:'file',passed:true,detail:'file exists and is readable (123 bytes): service-config.json',remediation:'Mount service-config.json into the deployment directory.'},
+      {name:'disk-headroom',type:'disk',passed:true,detail:'free disk 577770.7 MB at deployment directory (minimum 1.0 MB)',remediation:'Free disk space above the minimum threshold.'}
+    ]
+  },
+  blocked: {
+    label: 'NOT READY: 2/4 checks failed for support-assistant (customer-prod)',
+    ready: false,
+    checks: [
+      {name:'model-provider-key',type:'env',passed:false,detail:'environment variable OPENAI_API_KEY is missing or empty',remediation:'Inject the provider key from the customer secret manager.'},
+      {name:'service-config',type:'file',passed:true,detail:'file exists and is readable (123 bytes): service-config.json',remediation:'Mount service-config.json into the deployment directory.'},
+      {name:'gateway-health',type:'http',passed:false,detail:'HTTP request failed: <urlopen error timed out>',remediation:'Fix the gateway URL or start the customer-side gateway.'},
+      {name:'disk-headroom',type:'disk',passed:true,detail:'free disk 577770.7 MB at deployment directory (minimum 1.0 MB)',remediation:'Free disk space above the minimum threshold.'}
+    ]
+  }
+};
+function render(key) {
+  const r = REPORTS[key];
+  document.getElementById('summary').innerHTML = `<span class="${r.ready ? 'pass' : 'fail'}">${r.label}</span>`;
+  document.getElementById('rows').innerHTML = r.checks.map(c =>
+    `<tr><td><code>${c.name}</code></td><td>${c.type}</td><td class="${c.passed ? 'pass' : 'fail'}">${c.passed ? 'PASS' : 'FAIL'}</td>` +
+    `<td>${c.detail.replace(/</g,'&lt;')}</td><td>${c.remediation}</td></tr>`
+  ).join('');
+}
+document.getElementById('btnReady').addEventListener('click', () => render('ready'));
+document.getElementById('btnBlocked').addEventListener('click', () => render('blocked'));
+render('ready');
+</script>
+</body>
+</html>

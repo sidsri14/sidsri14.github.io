@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>llm-eval-gate — LLMOps release gate demo and case study</title>
+<meta name="description" content="Interactive demo and one-page case study for llm-eval-gate: goal-driven LLM evaluation gates with pass-rate, cost, latency and regression checks.">
+<style>
+  :root { --ink:#14161a; --muted:#5b6470; --line:#e3e6ea; --brand:#0f62fe; --ok:#047857; --bad:#b91c1c; --bg:#f8fafc; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); line-height:1.55; background:var(--bg); }
+  .wrap { max-width:980px; margin:0 auto; padding:0 20px 56px; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:16px 0; }
+  header .wrap { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-bottom:0; }
+  .brand { font-weight:800; letter-spacing:-.02em; color:inherit; text-decoration:none; }
+  nav a { color:var(--muted); text-decoration:none; margin-left:14px; font-size:.9rem; }
+  main { padding-top:28px; }
+  h1 { font-size:clamp(1.65rem,4vw,2.3rem); letter-spacing:-.03em; margin:0 0 8px; }
+  h2 { margin:34px 0 8px; font-size:1.25rem; }
+  h3 { margin:20px 0 6px; font-size:1rem; }
+  .lede { color:var(--muted); max-width:72ch; margin:0 0 22px; }
+  .badges span { display:inline-block; font-size:.76rem; font-weight:700; padding:2px 8px; border-radius:999px; margin:0 6px 6px 0; border:1px solid var(--line); background:#fff; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:14px 0; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:16px 0; }
+  .stat { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .stat strong { display:block; font-size:1.35rem; }
+  .stat span { color:var(--muted); font-size:.82rem; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+  label { display:block; font-size:.82rem; color:var(--muted); margin-bottom:4px; }
+  input[type=number] { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:.92rem; }
+  button { background:var(--brand); color:#fff; border:0; border-radius:9px; padding:9px 14px; font-weight:650; cursor:pointer; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:.88rem; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#f1f5f9; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  tr:last-child td { border-bottom:0; }
+  .pass { color:var(--ok); font-weight:750; }
+  .fail { color:var(--bad); font-weight:750; }
+  .muted { color:var(--muted); }
+  pre { background:#101418; color:#e6edf3; padding:14px; border-radius:12px; overflow:auto; font-size:.8rem; line-height:1.5; }
+  code { font-family:ui-monospace,Consolas,monospace; font-size:.88em; }
+  .callout { border-left:4px solid var(--brand); background:#eff6ff; padding:12px 14px; border-radius:8px; margin:14px 0; }
+  ul { padding-left:20px; }
+  li { margin:4px 0; }
+  footer { color:var(--muted); font-size:.82rem; border-top:1px solid var(--line); margin-top:36px; padding-top:16px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="../">Siddharth Srivastava</a>
+  <nav>
+    <a href="https://github.com/sidsri14/llm-eval-gate">Source</a>
+    <a href="../model-drift-watch/">MLOps demo</a>
+    <a href="../fde-deploy-doctor/">FDE demo</a>
+    <a href="../#proof">All projects</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <h1>llm-eval-gate</h1>
+  <p class="lede">LLMOps release gate for LLM prompts and models: run golden JSONL cases, score outputs, compare against a baseline, and fail CI when pass rate, cost, latency, or regressions break the budget. This page uses the exact summary from the included mock example run; no network calls happen here.</p>
+  <div class="badges">
+    <span>LLMOps</span><span>Python 3.11+</span><span>0 runtime dependencies</span><span>20 local tests</span><span>GitHub Actions CI green</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><strong>5 / 5</strong><span>cases passed (mock suite)</span></div>
+    <div class="stat"><strong>100%</strong><span>pass rate</span></div>
+    <div class="stat"><strong>$0.0000325</strong><span>total cost with example price table</span></div>
+    <div class="stat"><strong>1.00 ms</strong><span>average latency</span></div>
+  </div>
+
+  <section class="card">
+    <h2>Live gate simulator</h2>
+    <p class="muted">Move the thresholds or simulate one failed case. The verdict is computed in your browser from the sample run values.</p>
+    <div class="grid2">
+      <div>
+        <label for="minRate">min_pass_rate</label>
+        <input id="minRate" type="number" min="0" max="1" step="0.01" value="1.0">
+      </div>
+      <div>
+        <label for="maxCost">max_cost_usd</label>
+        <input id="maxCost" type="number" min="0" step="0.00001" value="0.01">
+      </div>
+      <div>
+        <label for="maxLatency">max_avg_latency_ms</label>
+        <input id="maxLatency" type="number" min="0" step="1" value="50">
+      </div>
+      <div>
+        <label>Demo scenario</label>
+        <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:.9rem;padding-top:7px;">
+          <input id="simulateFail" type="checkbox" style="width:auto;"> simulate one failed case (4/5)
+        </label>
+      </div>
+    </div>
+    <p id="verdict" style="margin-top:16px;font-size:1.05rem;"></p>
+    <table>
+      <thead><tr><th>Gate</th><th>Result</th><th>Value</th><th>Threshold</th></tr></thead>
+      <tbody id="gateRows"></tbody>
+    </table>
+  </section>
+
+  <h2>Sample results (actual CLI output)</h2>
+  <table>
+    <thead><tr><th>Case</th><th>Scorer</th><th>Result</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>greeting</td><td>exact</td><td class="pass">PASS</td><td>Hello, Ada!</td></tr>
+      <tr><td>refund-policy</td><td>contains</td><td class="pass">PASS</td><td>all 2 substrings present</td></tr>
+      <tr><td>ticket-id</td><td>regex</td><td class="pass">PASS</td><td>matched 'TCK-4821'</td></tr>
+      <tr><td>sentiment-json</td><td>json_equals</td><td class="pass">PASS</td><td>JSON equal (fenced JSON accepted)</td></tr>
+      <tr><td>numeric-total</td><td>numeric_close</td><td class="pass">PASS</td><td>42.005 within abs_tol 0.01 of 42.0</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Case study</h2>
+  <div class="card">
+    <h3>Problem</h3>
+    <p>Prompt and model changes can silently break structured output or budgets. String equality alone misses invalid JSON, missing required claims, numeric tolerance, and latency/cost regressions.</p>
+    <h3>What I built</h3>
+    <ul>
+      <li>Golden JSONL suite loader with duplicate-id and unknown-scorer validation.</li>
+      <li>Five deterministic scorers: <code>exact</code>, <code>contains</code>, <code>regex</code>, <code>json_equals</code> (accepts fenced JSON), <code>numeric_close</code>.</li>
+      <li>Gate checks: min pass rate, max total cost, max average latency, baseline regression drop/new failures.</li>
+      <li>JSON + Markdown reports, clear exit codes (0 pass / 1 gate fail / 2 usage), mock provider for offline CI, and a stdlib OpenAI-compatible HTTP provider.</li>
+    </ul>
+    <h3>Verification</h3>
+    <ul>
+      <li><code>python -m pytest -q</code> -> 20 passed in 1.20s.</li>
+      <li>Example gate: PASS 5/5, cost $0.000032, avg latency 1.00 ms.</li>
+      <li>GitHub Actions CI success (run 51644609522).</li>
+    </ul>
+    <h3>Honest limits</h3>
+    <p>Independent prototype, not production client work. Deterministic scorers are not semantic judges; mock token counts are synthetic; live provider calls are covered by a local HTTP test rather than a live API account. Prices are configuration, not facts.</p>
+  </div>
+
+  <h2>Run locally</h2>
+  <pre>python -m pytest -q
+python -m llm_eval_gate \
+  --suite examples/support_suite.jsonl \
+  --provider mock --model mock-model \
+  --mock-responses examples/mock_responses.json \
+  --prices examples/prices.json --gates examples/gates.json \
+  --out report.json --markdown report.md</pre>
+
+  <div class="callout"><strong>Relevant to LLMOps roles:</strong> evaluation harnesses, regression gates, cost/latency budgets, provider abstraction, CI reporting, deterministic testability.</div>
+
+  <footer>Independent AI-assisted prototype by <a href="https://github.com/sidsri14">Siddharth Srivastava</a>. Source: <a href="https://github.com/sidsri14/llm-eval-gate">github.com/sidsri14/llm-eval-gate</a>.</footer>
+</main>
+
+<script>
+const RUN = { total: 5, passed: 5, passRate: 1.0, totalCost: 0.0000325, avgLatency: 1.0 };
+const $ = id => document.getElementById(id);
+function render() {
+  const simulated = $('simulateFail').checked;
+  const passed = simulated ? 4 : RUN.passed;
+  const rate = simulated ? passed / RUN.total : RUN.passRate;
+  const minRate = Number($('minRate').value);
+  const maxCost = Number($('maxCost').value);
+  const maxLatency = Number($('maxLatency').value);
+  const checks = [
+    { name: 'min_pass_rate', pass: rate >= minRate, value: rate.toFixed(4), threshold: minRate.toFixed(4) },
+    { name: 'max_cost_usd', pass: RUN.totalCost <= maxCost, value: '$' + RUN.totalCost.toFixed(6), threshold: '$' + maxCost.toFixed(6) },
+    { name: 'max_avg_latency_ms', pass: RUN.avgLatency <= maxLatency, value: RUN.avgLatency.toFixed(2) + ' ms', threshold: maxLatency.toFixed(2) + ' ms' }
+  ];
+  $('gateRows').innerHTML = checks.map(c =>
+    `<tr><td><code>${c.name}</code></td><td class="${c.pass ? 'pass' : 'fail'}">${c.pass ? 'PASS' : 'FAIL'}</td><td>${c.value}</td><td>${c.threshold}</td></tr>`
+  ).join('');
+  const all = checks.every(c => c.pass);
+  $('verdict').innerHTML = `<span class="${all ? 'pass' : 'fail'}">${all ? 'PASS' : 'FAIL'}</span> ` +
+    (simulated ? '(simulated 4/5 scenario)' : '(real example run: ' + passed + '/' + RUN.total + ' passed)');
+}
+['minRate','maxCost','maxLatency','simulateFail'].forEach(id => $(id).addEventListener('input', render));
+render();
+</script>
+</body>
+</html>
